@@ -1,0 +1,24 @@
+{
+  "name": "twinbraid",
+  "version": "0.3.0",
+  "description": "Pair Codex with a second coding agent (a local model, Claude Code, Gemini CLI, Aider) on a task and follow their conversation.",
+  "author": { "name": "aaryanbindage", "url": "https://github.com/aaryanbindage" },
+  "homepage": "https://aaryanbindage.github.io/twinbraid/",
+  "repository": "https://github.com/aaryanbindage/twinbraid",
+  "license": "MIT",
+  "keywords": ["multi-agent", "pair-programming", "ollama", "local-models", "claude-code"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Twinbraid",
+    "shortDescription": "Two coding agents on one task",
+    "developerName": "aaryanbindage",
+    "category": "Coding",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://aaryanbindage.github.io/twinbraid/",
+    "defaultPrompt": ["Pair with a local model on this bug", "Have another agent review this change"],
+    "brandColor": "#DA7756",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  }
+}

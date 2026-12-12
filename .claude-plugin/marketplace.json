@@ -1,0 +1,16 @@
+{
+  "name": "twinbraid",
+  "owner": { "name": "aaryanbindage", "url": "https://github.com/aaryanbindage" },
+  "metadata": {
+    "description": "Twinbraid: run two coding agents together on one task, from Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "twinbraid",
+      "source": "./",
+      "description": "Start Codex, a local model or any other agent alongside a second one on a task, and follow what they say and change.",
+      "category": "development",
+      "tags": ["multi-agent", "pair-programming", "codex", "ollama"]
+    }
+  ]
+}

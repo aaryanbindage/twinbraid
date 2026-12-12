@@ -1,0 +1,16 @@
+{
+  "name": "twinbraid",
+  "version": "0.3.0",
+  "description": "Pair any two coding agents (Codex, local models via Ollama or LM Studio, Gemini CLI, Aider, another Claude Code) on a task and follow their conversation from Claude.",
+  "author": { "name": "aaryanbindage", "url": "https://github.com/aaryanbindage" },
+  "homepage": "https://aaryanbindage.github.io/twinbraid/",
+  "repository": "https://github.com/aaryanbindage/twinbraid",
+  "license": "MIT",
+  "keywords": ["multi-agent", "pair-programming", "codex", "ollama", "local-models", "mcp"],
+  "mcpServers": {
+    "twinbraid": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/src/cli.js", "mcp"]
+    }
+  }
+}

@@ -166,7 +166,7 @@ footer .r { margin-left: auto; }
       <a class="btn primary" id="dl" href="https://github.com/aaryanbindage/twinbraid/releases/latest">Download</a>
       <a class="btn" href="https://github.com/aaryanbindage/twinbraid">View source</a>
     </div>
-    <p class="meta" id="dlmeta">Free and open source (MIT) · Windows and macOS · <a href="https://github.com/aaryanbindage/twinbraid/releases/latest">all downloads</a></p>
+    <p class="meta" id="dlmeta">Free and open source (MIT) · Windows, macOS and Linux · <a href="https://github.com/aaryanbindage/twinbraid/releases/latest">all downloads</a></p>
     <div class="shot"><img src="img/mid.png" width="2558" height="1392" alt="Twinbraid with Claude on the left and Codex on the right. Each panel shows its current action, token and line counts, thinking and activity; the shared conversation between the two agents is in the middle." fetchpriority="high"></div>
   </div>
 
@@ -264,7 +264,7 @@ footer .r { margin-left: auto; }
   <div class="wrap" id="install">
     <section>
       <p class="kicker">Install</p>
-      <h2>Windows and macOS.</h2>
+      <h2>Windows, macOS and Linux. Or from Claude.</h2>
       <div class="install">
         <div class="box">
           <h3>macOS</h3>
@@ -276,6 +276,18 @@ footer .r { margin-left: auto; }
           <p>Scoop, or the installer from the release page.</p>
           <pre><code>scoop bucket add twinbraid https://github.com/aaryanbindage/scoop-twinbraid
 scoop install twinbraid</code><button type="button" data-copy>Copy</button></pre>
+        </div>
+        <div class="box">
+          <h3>Linux</h3>
+          <p>AppImage or .deb from the release page, or just the engine and CLI from npm.</p>
+          <pre><code>npm i -g twinbraid
+twinbraid --a claude --b ollama:qwen2.5-coder --task "..."</code><button type="button" data-copy>Copy</button></pre>
+        </div>
+        <div class="box">
+          <h3>From Claude Code</h3>
+          <p>MCP plugin: Claude starts the pair and follows it. Also in Codex, Claude Desktop (.mcpb) and any MCP client via <code>npx -y twinbraid mcp</code>.</p>
+          <pre><code>/plugin marketplace add aaryanbindage/twinbraid
+/plugin install twinbraid@twinbraid</code><button type="button" data-copy>Copy</button></pre>
         </div>
         <div class="box">
           <h3>Try it with no accounts</h3>
@@ -307,7 +319,9 @@ npm run demo</code><button type="button" data-copy>Copy</button></pre>
           <tr><th>Local models</th><td>A 7B model on Ollama finished a small task with Claude. Small models are weak partners; a stronger peer or a larger model does much better.</td></tr>
           <tr><th>Codex</th><td>Verified against a simulator of its documented JSON protocol, not a signed-in Codex.</td></tr>
           <tr><th>macOS</th><td>Tests and a launch pass on a macOS CI runner. Not yet used by hand on a Mac.</td></tr>
-          <tr><th>Automated tests</th><td>27 tests, including mixed pairs of simulated agents through the full router.</td></tr>
+          <tr><th>Linux</th><td>AppImage and .deb are built by CI; not yet used by hand.</td></tr>
+          <tr><th>MCP server</th><td>Tested end to end over stdio with a simulated Codex and a simulated local model.</td></tr>
+          <tr><th>Automated tests</th><td>28 tests, including mixed pairs of simulated agents through the full router and the MCP server.</td></tr>
         </tbody>
       </table>
       <p class="note">If you have a signed-in Codex, a Mac, or a model that works well locally, a note in <a href="https://github.com/aaryanbindage/twinbraid/discussions/1">the discussion</a> is the most useful thing you can send.</p>
@@ -331,14 +345,16 @@ npm run demo</code><button type="button" data-copy>Copy</button></pre>
   var ua = navigator.userAgent || '';
   var mac = /Mac/i.test(ua) && !/iPhone|iPad/i.test(ua);
   var win = /Windows/i.test(ua);
+  var linux = /Linux|X11/i.test(ua) && !/Android/i.test(ua);
   var dl = document.getElementById('dl');
   if (mac) dl.textContent = 'Download for macOS';
   else if (win) dl.textContent = 'Download for Windows';
+  else if (linux) dl.textContent = 'Download for Linux';
 
   // point the button at the right file for this machine; the release page stays as the fallback
   fetch('https://api.github.com/repos/' + repo + '/releases/latest').then(function (r) { return r.ok ? r.json() : null; }).then(function (rel) {
     if (!rel || !rel.assets) return;
-    var want = mac ? /mac-arm64\.dmg$/ : win ? /Setup-.*\.exe$/ : null;
+    var want = mac ? /mac-arm64\.dmg$/ : win ? /Setup-.*\.exe$/ : linux ? /\.AppImage$/ : null;
     var hit = want && rel.assets.filter(function (a) { return want.test(a.name); })[0];
     if (hit) dl.href = hit.browser_download_url;
     var v = (rel.tag_name || '').replace(/^v/, '');

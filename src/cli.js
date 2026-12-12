@@ -10,6 +10,15 @@ const readline = require('node:readline');
 const path = require('node:path');
 const { buildRoom } = require('./core/factory');
 
+if (process.argv[2] === 'mcp') {
+  require('./mcp').serve();
+  return;
+}
+if (process.argv[2] === '--version' || process.argv[2] === '-v') {
+  console.log(require('../package.json').version);
+  process.exit(0);
+}
+
 const argv = process.argv.slice(2);
 const flag = (n) => argv.includes(`--${n}`);
 const opt = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };

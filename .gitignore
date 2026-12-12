@@ -6,3 +6,5 @@ dist/
 !assets/*.png
 !build/icon.png
 !docs/img/*.png
+!icon.png
+!plugins/codex/twinbraid/assets/icon.png

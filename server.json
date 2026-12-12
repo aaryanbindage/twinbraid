@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.aaryanbindage/twinbraid",
+  "title": "Twinbraid",
+  "description": "Pair any two coding agents (Claude Code, Codex, local models, Gemini CLI, Aider) on one task.",
+  "repository": { "url": "https://github.com/aaryanbindage/twinbraid", "source": "github" },
+  "websiteUrl": "https://aaryanbindage.github.io/twinbraid/",
+  "version": "0.3.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "twinbraid",
+      "version": "0.3.0",
+      "runtimeHint": "npx",
+      "transport": { "type": "stdio" },
+      "packageArguments": [{ "type": "positional", "value": "mcp" }],
+      "environmentVariables": [
+        { "name": "OPENAI_API_KEY", "description": "Only for the openai agent kind", "isRequired": false, "isSecret": true },
+        { "name": "OPENROUTER_API_KEY", "description": "Only for the openrouter agent kind", "isRequired": false, "isSecret": true }
+      ]
+    }
+  ]
+}

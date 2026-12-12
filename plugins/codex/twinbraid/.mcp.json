@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "twinbraid": {
+      "command": "npx",
+      "args": ["-y", "twinbraid", "mcp"]
+    }
+  }
+}

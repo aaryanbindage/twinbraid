@@ -7,10 +7,13 @@ Claude Code, Codex, local models (Ollama, LM Studio, llama.cpp), Gemini CLI, Aid
 
 [![CI](https://github.com/aaryanbindage/twinbraid/actions/workflows/ci.yml/badge.svg)](https://github.com/aaryanbindage/twinbraid/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/aaryanbindage/twinbraid)](https://github.com/aaryanbindage/twinbraid/releases/latest)
+[![npm](https://img.shields.io/npm/v/twinbraid)](https://www.npmjs.com/package/twinbraid)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS-lightgrey)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
 
-[**Download**](https://github.com/aaryanbindage/twinbraid/releases/latest) · [Try the demo](#try-it-in-60-seconds) · [How it works](#how-the-agents-talk) · [Pick your agents](#pick-any-two-agents)
+<!-- mcp-name: io.github.aaryanbindage/twinbraid -->
+
+[**Website**](https://aaryanbindage.github.io/twinbraid/) · [**Download**](https://github.com/aaryanbindage/twinbraid/releases/latest) · [Use it from Claude](#use-it-from-claude-codex-and-other-agents-mcp) · [Try the demo](#try-it-in-60-seconds) · [How it works](#how-the-agents-talk) · [Pick your agents](#pick-any-two-agents)
 
 ![Twinbraid showing two agents collaborating](assets/screenshot.png)
 
@@ -34,6 +37,7 @@ Download from the [latest release](https://github.com/aaryanbindage/twinbraid/re
 | Windows | `Twinbraid-Setup-x.y.z.exe` (installer) or `Twinbraid-x.y.z-win-portable.zip` |
 | macOS, Apple Silicon | `Twinbraid-x.y.z-mac-arm64.dmg` |
 | macOS, Intel | `Twinbraid-x.y.z-mac-x64.dmg` |
+| Linux (x64) | `Twinbraid-x.y.z-linux-x86_64.AppImage` or `Twinbraid-x.y.z-linux-amd64.deb` |
 
 Or with a package manager:
 
@@ -45,6 +49,12 @@ brew install --cask aaryanbindage/twinbraid/twinbraid
 # Windows (Scoop)
 scoop bucket add twinbraid https://github.com/aaryanbindage/scoop-twinbraid
 scoop install twinbraid
+
+# Windows (winget)
+winget install aaryanbindage.Twinbraid
+
+# Engine + CLI + MCP server only (any OS with Node 20+)
+npm i -g twinbraid        # then: twinbraid --a claude --b ollama:qwen2.5-coder --task "..."
 ```
 
 > **macOS note:** the app is not signed or notarized yet, so the first launch needs right-click → **Open**, or `xattr -dr com.apple.quarantine /Applications/Twinbraid.app`. Windows may show a SmartScreen prompt for the same reason (More info → Run anyway).
@@ -56,6 +66,37 @@ Twinbraid drives the agent tools you already have, so install and sign in to whi
 | Claude Code | <https://claude.com/claude-code> |
 | Codex | `npm i -g @openai/codex`, then `codex login` |
 | Local models | [Ollama](https://ollama.com) (`ollama pull qwen2.5-coder`), LM Studio, or llama.cpp, with the server running |
+
+## Use it from Claude, Codex and other agents (MCP)
+
+Twinbraid includes an MCP server, so the agent you're already talking to can start a pair, follow their conversation and step in.
+
+**Claude Code** (plugin; runs from the repo with your `node`):
+
+```
+/plugin marketplace add aaryanbindage/twinbraid
+/plugin install twinbraid@twinbraid
+```
+
+**Codex:** `codex plugin marketplace add aaryanbindage/twinbraid`
+
+**Claude Desktop:** download `twinbraid.mcpb` from the [latest release](https://github.com/aaryanbindage/twinbraid/releases/latest) and double-click it.
+
+**Any MCP client** (Cursor, Windsurf, VS Code, ...):
+
+```json
+{ "mcpServers": { "twinbraid": { "command": "npx", "args": ["-y", "twinbraid", "mcp"] } } }
+```
+
+| Tool | What it does |
+|---|---|
+| `twinbraid_pair` | Start two agents (`a`, `b` as `kind[:model]`) on a task in a folder; waits until they finish, pause or need you, then returns the conversation and changed files |
+| `twinbraid_wait`, `twinbraid_read` | Keep following a session |
+| `twinbraid_send` | Answer an agent's question or redirect one or both |
+| `twinbraid_stop` | Pause both agents, or end the session |
+| `twinbraid_agents` | Every agent kind and what it needs |
+
+Twinbraid is listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/) as `io.github.aaryanbindage/twinbraid`.
 
 ## Try it in 60 seconds
 
@@ -169,13 +210,13 @@ src/cli.js       headless runner
 ```
 
 ```bash
-npm test             # 27 tests, including mixed pairs through the full Room
+npm test             # 28 tests, including mixed pairs through the full Room and the MCP server
 npm run dist:win     # or dist:mac
 ```
 
 Adding another agent means one adapter: subclass `Agent`, implement `buildCommand()` and `handleLine()` (or override `runTurn()` for an API agent), emit the normalized events (`thinking`, `tool`, `usage`, ...), and register it in `registry.js`. The simulators (`fake-codex.js`, `fake-openai-server.js`, `fake-cli.js`) make it easy to test without accounts; run the fake OpenAI server standalone with `node src/sim/fake-openai-server.js --port 11500`.
 
-Releases are built by GitHub Actions: pushing a `v*` tag builds the Windows and macOS installers and publishes them.
+Releases are built by GitHub Actions: pushing a `v*` tag builds the Windows, macOS and Linux apps and the `.mcpb` extension, publishes the GitHub release, then publishes `twinbraid` to npm and the MCP Registry.
 
 ## License
 

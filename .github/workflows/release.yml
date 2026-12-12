@@ -20,6 +20,9 @@ jobs:
           - os: macos-latest
             flag: --mac
             name: mac
+          - os: ubuntu-latest
+            flag: --linux
+            name: linux
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -40,16 +43,21 @@ jobs:
             dist/*.exe
             dist/*.dmg
             dist/*.zip
+            dist/*.AppImage
+            dist/*.deb
 
   release:
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
           merge-multiple: true
+      - name: Claude Desktop extension (.mcpb) + Agensi skill
+        run: node scripts/pack-mcpb.js && cp dist/twinbraid.mcpb dist/twinbraid-skill.zip artifacts/
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -59,3 +67,36 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --title "Twinbraid $GITHUB_REF_NAME" \
             --generate-notes
+
+  npm:
+    needs: release
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Publish to npm (skipped if NPM_TOKEN is not set or the version is already published)
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then echo "::warning::NPM_TOKEN not set; skipping npm publish"; exit 0; fi
+          v=$(node -p "require('./package.json').version")
+          if npm view "twinbraid@$v" version >/dev/null 2>&1; then echo "already published"; exit 0; fi
+          npm publish --access public --provenance
+      - name: Publish to the official MCP Registry
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          v=$(node -p "require('./package.json').version")
+          # the registry checks the npm package exists; a fresh version can take a few minutes to appear
+          for i in $(seq 1 20); do npm view "twinbraid@$v" version >/dev/null 2>&1 && break; sleep 30; done
+          if ! npm view "twinbraid@$v" version >/dev/null 2>&1; then echo "::warning::twinbraid@$v isn't on npm; skipping the MCP Registry"; exit 0; fi
+          curl -sL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish || echo "::warning::MCP Registry publish failed (maybe this version already exists)"

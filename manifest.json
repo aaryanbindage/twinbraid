@@ -1,0 +1,30 @@
+{
+  "manifest_version": "0.3",
+  "name": "twinbraid",
+  "display_name": "Twinbraid",
+  "version": "0.3.0",
+  "description": "Pair any two coding agents (Claude Code, Codex, local models, Gemini CLI, Aider) on one task.",
+  "long_description": "Twinbraid runs two coding agents in the same project folder and lets them message each other: they split the work, review each other and stop when both agree the task is done or when they need you. From Claude, start a pair on a task, follow their conversation and the files they change, answer their questions, or stop them. Works with Claude Code, Codex, local models through Ollama, LM Studio or llama.cpp, OpenAI-compatible APIs, Gemini CLI, Aider and OpenCode.",
+  "author": { "name": "aaryanbindage", "url": "https://github.com/aaryanbindage" },
+  "homepage": "https://aaryanbindage.github.io/twinbraid/",
+  "repository": { "type": "git", "url": "https://github.com/aaryanbindage/twinbraid" },
+  "documentation": "https://github.com/aaryanbindage/twinbraid#readme",
+  "support": "https://github.com/aaryanbindage/twinbraid/issues",
+  "icon": "icon.png",
+  "license": "MIT",
+  "keywords": ["multi-agent", "pair-programming", "codex", "ollama", "local-models"],
+  "server": {
+    "type": "node",
+    "entry_point": "src/cli.js",
+    "mcp_config": { "command": "node", "args": ["${__dirname}/src/cli.js", "mcp"] }
+  },
+  "tools": [
+    { "name": "twinbraid_pair", "description": "Start two agents on a task and wait for them" },
+    { "name": "twinbraid_wait", "description": "Wait for a session to go idle" },
+    { "name": "twinbraid_read", "description": "What happened since the last read" },
+    { "name": "twinbraid_send", "description": "Message one agent or both" },
+    { "name": "twinbraid_stop", "description": "Pause or end a session" },
+    { "name": "twinbraid_agents", "description": "Agent kinds Twinbraid can pair" }
+  ],
+  "compatibility": { "platforms": ["darwin", "win32", "linux"], "runtimes": { "node": ">=20" } }
+}
