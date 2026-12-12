@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     strategy:
@@ -12,16 +16,31 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Plugin / registry manifests parse and match package.json
+        if: runner.os == 'Linux'
+        run: |
+          node -e '
+          const fs = require("fs"), v = require("./package.json").version, bad = [];
+          for (const f of ["manifest.json", "server.json", ".claude-plugin/plugin.json",
+                           "plugins/codex/twinbraid/.codex-plugin/plugin.json"]) {
+            const d = JSON.parse(fs.readFileSync(f, "utf8"));
+            for (const x of [d.version, ...(d.packages || []).map(p => p.version)]) if (x !== v) bad.push(f + " " + x);
+          }
+          for (const f of [".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json",
+                           "plugins/codex/twinbraid/.mcp.json", "glama.json"]) JSON.parse(fs.readFileSync(f, "utf8"));
+          if (bad.length) { console.error("version " + v + " expected, found:", bad); process.exit(1); }
+          console.log("manifests ok,", v);'
 
   # Launches the real app (simulated Codex + simulated local model) and captures what it renders.
   smoke:
@@ -30,9 +49,10 @@ jobs:
       matrix:
         os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -42,7 +62,7 @@ jobs:
         run: |
           npx electron . --demo --sim --shot=smoke.png --shot-delay=10000 --disable-gpu
           test -s smoke.png
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: smoke-${{ matrix.os }}
           path: smoke.png
